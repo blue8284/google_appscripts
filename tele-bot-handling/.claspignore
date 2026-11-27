@@ -1,0 +1,10 @@
+# Không push các file local/git/docs lên Google Apps Script
+.git/**
+.gitignore
+.claspignore
+.clasp.json
+README.md
+docs/**
+**/docs/**
+node_modules/**
+test_harness/**
