@@ -57,7 +57,8 @@ const ROUTING_CONFIG = {
     { data_prefix: "gui:",  handlerFunction: "cmd_cb_gui" },
     { data_prefix: "huy:",  handlerFunction: "cmd_cb_huy" },
     { data_prefix: "ml:",   handlerFunction: "cmd_cb_mail" },
-    { data_prefix: "rm:",   handlerFunction: "cmd_cb_remind" }
+    { data_prefix: "rm:",   handlerFunction: "cmd_cb_remind" },
+    { data_prefix: "task:", handlerFunction: "cmd_cb_task" }
   ]
 };
 
