@@ -1,6 +1,3 @@
-  // const apiKey = "AIzaSyDxYQX2b7u24jcR0lombp-WHZ7_jP8xFGU"; // Lưu ý: Giữ kín Key này nhé!
-  // const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
-
 function main(topic) {
   const SSID = "15GClAoXEPpVTzoEu9k4y1oj4pYH4fP7zTvzQDDElP9c"; 
   const sheet = SpreadsheetApp.openById(SSID).getSheetByName("Data");

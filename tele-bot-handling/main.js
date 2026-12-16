@@ -96,14 +96,22 @@ function doPost(e) {
   var thread_id = data.message.message_thread_id || null;
   }
   catch (err) {
-    sendText('1321470100', e.postData.contents)
+    sendText('1321470100', e.postData.contents);
     sendText('1321470100', 'Error caught: ' + err.stack);
+    return ContentService.createTextOutput("ok");
   }
   ;
-  var handle_result = handleInput(data); // <=========================================================================== Call handleInput
+  var handle_result = { actions: [] };
+  var response_error = '';
+  try {
+    handle_result = handleInput(data); // <=========================================================================== Call handleInput
+  } catch (hiErr) {
+    response_error = 'handleInput error: ' + (hiErr && hiErr.stack ? hiErr.stack : hiErr);
+    Logger.log(response_error);
+    try { sendText('1321470100', response_error); } catch (eSend) { /* ignore */ }
+  }
 
   var response_mess = '';
-  var response_error = '';
   var response_time = Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
   
   // SpreadsheetApp.openById(ssId).getSheetByName('testing').appendRow(['response_time']);

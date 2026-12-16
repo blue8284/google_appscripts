@@ -18,6 +18,24 @@ const ROUTING_CONFIG = {
         { field: "message.content", op: "starts_with", value: "/stoppoll" },
         { field: "parent_mess",     op: "ne",          value: "None" }
       ]
+    },
+    {
+      name: "/mail",
+      description: "Quét và tóm tắt email chưa đọc",
+      handlerFunction: "cmd_mail",
+      conditions: [
+        { field: "update_type",     op: "eq",          value: "normal_mess" },
+        { field: "message.content", op: "starts_with", value: "/mail" }
+      ]
+    },
+    {
+      name: "/remind",
+      description: "Tạo nhắc việc (Params hoặc LLM)",
+      handlerFunction: "cmd_remind",
+      conditions: [
+        { field: "update_type",     op: "eq",          value: "normal_mess" },
+        { field: "message.content", op: "starts_with", value: "/remind" }
+      ]
     }
   ],
   groups: [
@@ -37,7 +55,9 @@ const ROUTING_CONFIG = {
     { data_prefix: "pick:", handlerFunction: "cmd_cb_pick" },
     { data_prefix: "chot:", handlerFunction: "cmd_cb_chot" },
     { data_prefix: "gui:",  handlerFunction: "cmd_cb_gui" },
-    { data_prefix: "huy:",  handlerFunction: "cmd_cb_huy" }
+    { data_prefix: "huy:",  handlerFunction: "cmd_cb_huy" },
+    { data_prefix: "ml:",   handlerFunction: "cmd_cb_mail" },
+    { data_prefix: "rm:",   handlerFunction: "cmd_cb_remind" }
   ]
 };
 

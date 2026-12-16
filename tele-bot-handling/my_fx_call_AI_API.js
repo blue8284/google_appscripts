@@ -1,71 +1,49 @@
-
 const AI_CONFIG = {
   DEFAULT_PRIORITY: ["groq-qwen", "groq-openai-120b"],
   MODELS: {
-    // "gemini-pro": {
-    //   name: "models/gemini-1.5-pro",
-    //   url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent",
-    //   provider: "google",
-    //   apiKey: "AIzaSyDxYQX2b7u24jcR0lombp-WHZ7_jP8xFGU"
-    // },
-    // "gemini-flash": {
-    //   name: "models/gemini-2.0-flash",
-    //   url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-    //   provider: "google",
-    //   apiKey: "AIzaSyDxYQX2b7u24jcR0lombp-WHZ7_jP8xFGU"
-    // },
     "groq-qwen": {
       name: "qwen/qwen3.6-27b",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
       thinking: "disabled",
     },
     "groq-compound": {
       name: "groq/compound",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-compound-mini": {
       name: "groq/compound-mini",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-llama-8b": {
       name: "llama-3.1-8b-instant",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-llama-70b": {
       name: "llama-3.3-70b-versatile",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-llama-scout": {
       name: "meta-llama/llama-4-scout-17b-16e-instruct",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-openai-20b": {
       name: "openai/gpt-oss-20b",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     },
     "groq-openai-120b": {
       name: "openai/gpt-oss-120b",
       url: "https://api.groq.com/openai/v1/chat/completions",
       provider: "groq",
-      apiKey: GROQ_API_KEY,
     }
   }
-}
-;
+};
 
 /**
  * Gọi AI linh hoạt (Gemini/Groq)
@@ -74,15 +52,14 @@ const AI_CONFIG = {
  * @param {string} [systemRole] - (Optional) Chỉ dẫn hệ thống
  */
 
-const SKILL_JSON_FILE_ID = "1y09Qk9IiwAspgkDjnFxh0h3gL15vt0ka";
-
 // ---------- Load mapping ----------
 function getSkillMapping() {
   const cache = CacheService.getScriptCache();
   const cached = cache.get("skill_map_v1");
   if (cached) return JSON.parse(cached);
 
-  const content = DriveApp.getFileById(SKILL_JSON_FILE_ID)
+  const fileId = getSecret('SKILL_JSON_FILE_ID');
+  const content = DriveApp.getFileById(fileId)
                            .getBlob().getDataAsString();
   cache.put("skill_map_v1", content, 600);
   return JSON.parse(content);
@@ -187,7 +164,8 @@ function callAI(prompt, modelKey, systemPrompt, temperature, maxTokens) {
   }
 
   if (config.provider === "groq") {
-    const headers = { "Authorization": "Bearer " + config.apiKey };
+    const apiKey = config.apiKey || getSecret('GROQ_API_KEY');
+    const headers = { "Authorization": "Bearer " + apiKey };
     const payload = {
       model: config.name,
       messages: [

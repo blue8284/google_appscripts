@@ -94,7 +94,7 @@ function editMessageText(chat_id, message_id, text, inlineKeyboard) {
   }
   if (inlineKeyboard) payload.reply_markup = JSON.stringify({ inline_keyboard: inlineKeyboard });
   return JSON.parse(UrlFetchApp.fetch(telegramUrl + "/editMessageText", {
-    method: "post", payload: payload
+    method: "post", payload: payload, muteHttpExceptions: true
   }).getContentText());
 }
 
@@ -111,12 +111,23 @@ function answerCallbackQuery(callback_query_id, opts) {
   return JSON.parse(resp.getContentText());
 }
 
-function sendInlineKeyboard(chat_id, text, inlineKeyboard) {
+function sendInlineKeyboard(chat_id, text, inlineKeyboard, opts) {
+  const o = opts || {};
+  const payload = {
+    chat_id: String(chat_id),
+    text: text,
+    parse_mode: "HTML",
+    reply_markup: JSON.stringify({ inline_keyboard: inlineKeyboard })
+  };
+  if (o.disable_web_page_preview !== false) {
+    payload.link_preview_options = JSON.stringify({ is_disabled: true });
+  }
+  if (o.reply_to_message_id) payload.reply_to_message_id = o.reply_to_message_id;
+  if (o.message_thread_id) payload.message_thread_id = o.message_thread_id;
   return JSON.parse(UrlFetchApp.fetch(telegramUrl + "/sendMessage", {
-    method: "post", payload: {
-      chat_id: chat_id, text: text, parse_mode: "HTML",
-      reply_markup: JSON.stringify({ inline_keyboard: inlineKeyboard })
-    }
+    method: "post",
+    payload: payload,
+    muteHttpExceptions: true
   }).getContentText());
 }
 

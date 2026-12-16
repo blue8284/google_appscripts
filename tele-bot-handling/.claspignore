@@ -3,6 +3,7 @@
 .gitignore
 .claspignore
 .clasp.json
+secrets.example.js
 README.md
 docs/**
 **/docs/**

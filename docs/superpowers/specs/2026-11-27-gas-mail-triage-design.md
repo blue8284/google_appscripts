@@ -43,14 +43,14 @@
 | Project | Các key trong `SECRETS` |
 |---|---|
 | `read-mail` | `TELEGRAM_BOT_TOKEN`, `MAIL_SS_ID`, `NOTI_CHAT_ID`, `POPUP_CHAT_ID` |
-| `tele-bot-handling` | `TELEGRAM_BOT_TOKEN`, `GROQ_API_KEY`, `BOT_SS_ID`, `MAIL_SS_ID`, `WEB_APP_URL`, `SKILL_JSON_FILE_ID`, `ADMIN_CHAT_IDS` |
+| `tele-bot-handling` | `TELEGRAM_BOT_TOKEN`, `GROQ_API_KEY`, `BOT_SS_ID`, `MAIL_SS_ID`, `WEB_APP_URL`, `SKILL_JSON_FILE_ID`, `ADMIN_CHAT_IDS`, `MAIL_OUTPUT_CHAT_ID`, `MAIL_OUTPUT_THREAD_ID` |
 
-*(Ghi chú: Google API key trong comment cũ của `my_fx_News.js` và `my_fx_call_AI_API.js`, cũng như token đang comment trong `config.js`, sẽ được dọn bỏ khi refactor. Khi sẵn sàng push GitHub sau bước test, lịch sử commit cũ chứa key sẽ được làm sạch trước khi push.)*
+*(Ghi chú: `MAIL_OUTPUT_CHAT_ID` và `MAIL_OUTPUT_THREAD_ID` quy định group & topic đích nhận card/chi tiết `/mail`; nếu để trống sẽ gửi trả về đúng chat/thread vừa gọi lệnh. Google API key trong comment cũ của `my_fx_News.js` và `my_fx_call_AI_API.js`, cũng như token đang comment trong `config.js`, sẽ được dọn bỏ khi refactor. Khi sẵn sàng push GitHub sau bước test, lịch sử commit cũ chứa key sẽ được làm sạch trước khi push.)*
 
 ### 2.2. Cấu trúc file sau refactor
 
 #### Project `read-mail/`
-Tách `Code.js` (489 dòng) thành các module đơn trách nhiệm:
+Tách `Code.js` (489 dòng) thành các module đơn trách nhiệm (giữ nguyên toàn bộ [`test.js`](file:///home/ubuntu/GAS/read-mail/test.js)):
 - `secrets.js` *(gitignored)* + `secrets.example.js`
 - `config.js` — `getSecret()`, `CHAT`, `SPREADSHEET_ID`, `LABEL_AUTO_READ`, `AUTO_KILL_SHEET`
 - `routes.js` — bảng `ROUTES` hiện có (giữ nguyên toàn bộ behavior cũ)
@@ -61,8 +61,9 @@ Tách `Code.js` (489 dòng) thành các module đơn trách nhiệm:
 - `appsscript.json` — thêm `oauthScopes` đầy đủ gồm `https://mail.google.com/` để chạy `Gmail.Users.Threads.remove`.
 
 #### Project `tele-bot-handling/`
+Các file hiện có không sửa đổi vẫn **giữ nguyên hoàn toàn** (`Handler.js`, `setup.js`, `telebot_in.js`, `my_fx_call_functions.js`, `my_fx_create_poll.js`, `test_terminal.js`, và logic `my_fx_News.js` chỉ bỏ 2 dòng comment key cũ):
 - `secrets.js` *(gitignored)* + `secrets.example.js`
-- `config.js` — dùng `getSecret()` cho `token`, `telegramUrl`, `webAppUrl`, `ssId`, `MAIL_SS_ID`, `ADMIN_CHAT_IDS`
+- `config.js` — dùng `getSecret()` cho `token`, `telegramUrl`, `webAppUrl`, `ssId`, `MAIL_SS_ID`, `ADMIN_CHAT_IDS`, `MAIL_OUTPUT_CHAT_ID`, `MAIL_OUTPUT_THREAD_ID`
 - `main.js` — sửa bug ở `doPost`: trong `catch (err)` phải `return ContentService.createTextOutput("ok")` để không chạy tiếp `handleInput(undefined)`.
 - `telebot_out.js` — mở rộng `sendInlineKeyboard(chat_id, text, inlineKeyboard, opts)` hỗ trợ `reply_to_message_id`, `message_thread_id`, `link_preview_options`, `muteHttpExceptions: true`; đảm bảo `editMessageText` dùng `muteHttpExceptions: true` và xóa bàn phím khi truyền `inlineKeyboard = []`.
 - `my_fx_call_AI_API.js` — đọc `GROQ_API_KEY` và `SKILL_JSON_FILE_ID` từ `config.js` / `getSecret()`, xóa key hardcode.
