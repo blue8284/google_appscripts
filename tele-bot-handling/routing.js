@@ -57,7 +57,9 @@ const ROUTING_CONFIG = {
     { data_prefix: "gui:",  handlerFunction: "cmd_cb_gui" },
     { data_prefix: "huy:",  handlerFunction: "cmd_cb_huy" },
     { data_prefix: "ml:",   handlerFunction: "cmd_cb_mail" },
-    { data_prefix: "rm:",   handlerFunction: "cmd_cb_remind" }
+    { data_prefix: "rm:",   handlerFunction: "cmd_cb_remind" },
+    { data_prefix: "task:", handlerFunction: "cmd_cb_task" },
+    { data_prefix: "plan:", handlerFunction: "cmd_cb_plan" }
   ]
 };
 
@@ -85,4 +87,14 @@ function matchConditions(data, conditions) {
  */
 function getField(obj, path) {
   return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+const PLAN_PREVIEW_HEADING = '📝 Bản nháp kế hoạch';
+
+function isPlanCommand_(text) {
+  return /^\/plan(?:@\w+)?(?=\s|$)/i.test(text || '');
+}
+
+function isPlanReply_(text) {
+  return String(text || '').startsWith(PLAN_PREVIEW_HEADING + '\n');
 }
