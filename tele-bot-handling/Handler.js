@@ -19,6 +19,8 @@ function handleInput(data) {
     return { actions: [] };
   }
 
+  if (data.update_type === 'normal_mess' && isPlanCommand_(data.message.content)) return cmd_plan(data);
+
   // ── Tier 1: COMMANDS ──
   for (const cmd of ROUTING_CONFIG.commands) {
     if (matchConditions(data, cmd.conditions)) {
@@ -26,6 +28,10 @@ function handleInput(data) {
       if (typeof fn === "function") return fn(data);
       Logger.log('handler_function "' + cmd.handlerFunction + '" không tìm thấy');
     }
+  }
+
+  if (data.update_type === 'normal_mess' && isPlanReply_(data.parent_mess && data.parent_mess.content)) {
+    return cmd_planReply(data);
   }
 
   // ── Tier 2: GROUPS ──

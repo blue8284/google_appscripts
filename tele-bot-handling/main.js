@@ -52,6 +52,11 @@ function execSendMedia(act, chat_id, reply, thread_id) {
 
 // function test(){sendText('1321470100', "Chức năng đang trong giai đoạn planning.")}
 
+function isTaskWebhook_(e) {
+  var secret = String(getSecret('TASKS_WEBHOOK_SECRET', ''));
+  return Boolean(secret && e.pathInfo === 'tasks/' + secret);
+}
+
 function doPost(e) {
   try{
   var rawUpdate = JSON.parse(e.postData.contents);
@@ -59,12 +64,8 @@ function doPost(e) {
   // Nếu không chặn, teleUpdateToJson crash (mess null) khi có ai vote trong poll.
   if (rawUpdate.poll_answer) return ContentService.createTextOutput("ok");
   if (rawUpdate.callback_query) {
-    // Xác thực callback ghi vào Tasks vì web app nhận POST công khai.
-    if (String(rawUpdate.callback_query.data || '').startsWith('task:')) {
-      var taskWebhookSecret = String(getSecret('TASKS_WEBHOOK_SECRET', ''));
-      if (!taskWebhookSecret || e.pathInfo !== 'tasks/' + taskWebhookSecret) {
-        return ContentService.createTextOutput("ok");
-      }
+    if (/^(?:task|plan):/.test(rawUpdate.callback_query.data || '') && !isTaskWebhook_(e)) {
+      return ContentService.createTextOutput("ok");
     }
     // Idempotent: Telegram có thể gửi LẠI cùng update (retry khi web app trả lỗi/latency).
     // Xử lý 2 lần cùng 1 callback id → toggle lật pick + double-answer → Telegram báo
@@ -92,6 +93,11 @@ function doPost(e) {
   // sendText('1321470100', e.postData.contents)
   var parsed = teleUpdateToJson(rawUpdate);
   var data = parsed.jsonObject;
+  // Dùng nội dung đã chuẩn hóa giống router để kiểm tra cả lệnh lẫn reply của /plan.
+  if (data.update_type === 'normal_mess' &&
+      (isPlanCommand_(data.message.content) || isPlanReply_(data.parent_mess && data.parent_mess.content)) && !isTaskWebhook_(e)) {
+    return ContentService.createTextOutput("ok");
+  }
   var jsonText = parsed.jsonString;
 
   var issue_time = data.updated_at;

@@ -36,3 +36,14 @@ Google Sheet lưu task và trạng thái. Task được gửi khi đánh dấu v
 - `done_at`, `telegram_message_id` và `reminder_message_id` do bot ghi. Nút Telegram cập nhật checklist trên tin gốc và tin nhắc nếu cả hai còn tồn tại. Hãy chốt danh sách subtask trước khi gửi để mọi mục đều có nút trên tin nhắn.
 - Nếu ô ID tin nhắn hiện `error …`, xem **Executions** trong Apps Script để biết lý do. Nếu ô còn `sending`, đối chiếu chat trước. Khi đã xác nhận Telegram chưa gửi tin đó, anh có thể xóa ô ID tương ứng để thử lại. Nếu tin đã tới, điền message ID của tin đó vào đúng ô để khôi phục liên kết với các nút.
 - Để thử từ đầu đến cuối, tick `send`, chạy `processTelegramTasks`, bấm **Xong** ở Telegram rồi kiểm tra `done_at`. Với một task khác, đặt `remind_at` sắp tới, để task mở và kiểm tra lần chạy trigger sau giờ nhắc. Nếu nút cứ quay, kiểm tra version đã deploy, bước chạy `setup` và danh sách quyền.
+
+## Lập kế hoạch bằng AI trên Telegram
+
+Sau khi cập nhật Apps Script, chạy lại `initializeTasksSheet` để thêm cột `due_at` vào tab `Tasks` và tạo tab `Task_Reminders`. Deploy lại cùng Web App. Trigger `processTelegramTasks` hiện tại xử lý cả lịch nhắc của kế hoạch. Bot gọi AI qua cấu hình provider có sẵn của project, cùng cơ chế fallback mà `/remind` đang dùng.
+
+1. Trong chat đã cấu hình bằng `TASKS_CHAT_ID` và topic `TASKS_THREAD_ID` (nếu có), nhắn `/plan Chuẩn bị demo BGA thứ Sáu lúc 15h, chia bước và nhắc tôi vào các buổi sáng trước đó`.
+2. Bot gửi bản nháp hoặc hỏi thêm nếu thiếu mốc quan trọng. Reply đúng tin nhắn của bot để trả lời hoặc chỉnh trực tiếp, ví dụ `Dời bước chạy thử sang 10h và bỏ giờ nhắc của bước kiểm tra dữ liệu`.
+3. Bấm nút **Tạo nhắc việc** hoặc **Tạo checklist**. Bot lưu một task cha, các bước và lịch nhắc đã duyệt. Giờ trong bản nháp dùng giờ Việt Nam (UTC+7). Bản nháp chỉ chủ sở hữu được xác nhận, sửa hoặc hủy và có hiệu lực tối đa một giờ kể từ lần cập nhật gần nhất.
+4. Bot gửi checklist khi trigger chạy. Tin nhắc từng bước có nút **Xong** và **Nhắc lại sau 1 giờ**. Bấm **Xong** sẽ bỏ qua các lần nhắc tiếp theo của bước đó. Nhắc lại chỉ dời lịch của tin nhắc vừa bấm. Hạn chót xem trong cột `due_at`.
+
+Mỗi kế hoạch do AI tạo có tối đa 8 bước và 3 giờ nhắc trên mỗi bước. Tab `Task_Reminders` lưu các cột `reminder_id`, `task_id`, `remind_at`, `telegram_message_id`. Anh có thể chỉnh giờ của lịch chưa gửi ở cột `remind_at`. Quy tắc đối chiếu và thử lại khi cột `telegram_message_id` hiện `sending` hoặc `error …` giống với tab `Tasks`. Hãy đặt múi giờ của Google Sheet thành **Asia/Ho_Chi_Minh** nếu muốn giờ trên Sheet hiển thị giống bản nháp Telegram.
