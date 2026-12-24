@@ -64,7 +64,7 @@ function doPost(e) {
   // Nếu không chặn, teleUpdateToJson crash (mess null) khi có ai vote trong poll.
   if (rawUpdate.poll_answer) return ContentService.createTextOutput("ok");
   if (rawUpdate.callback_query) {
-    if (/^(?:task|plan):/.test(rawUpdate.callback_query.data || '') && !isTaskWebhook_(e)) {
+    if (/^(?:task|plan|fin):/.test(rawUpdate.callback_query.data || '') && !isTaskWebhook_(e)) {
       return ContentService.createTextOutput("ok");
     }
     // Idempotent: Telegram có thể gửi LẠI cùng update (retry khi web app trả lỗi/latency).
@@ -93,6 +93,7 @@ function doPost(e) {
   // sendText('1321470100', e.postData.contents)
   var parsed = teleUpdateToJson(rawUpdate);
   var data = parsed.jsonObject;
+  data.financeVerified = isTaskWebhook_(e);
   // Dùng nội dung đã chuẩn hóa giống router để kiểm tra cả lệnh lẫn reply của /plan.
   if (data.update_type === 'normal_mess' &&
       (isPlanCommand_(data.message.content) || isPlanReply_(data.parent_mess && data.parent_mess.content)) && !isTaskWebhook_(e)) {
@@ -117,7 +118,7 @@ function doPost(e) {
   var handle_result = { actions: [] };
   var response_error = '';
   try {
-    handle_result = handleInput(data); // <=========================================================================== Call handleInput
+    handle_result = handleInput(data) || { actions: [] }; // <=========================================================================== Call handleInput
   } catch (hiErr) {
     response_error = 'handleInput error: ' + (hiErr && hiErr.stack ? hiErr.stack : hiErr);
     Logger.log(response_error);

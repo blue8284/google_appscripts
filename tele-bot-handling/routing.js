@@ -52,6 +52,7 @@ const ROUTING_CONFIG = {
     }
   ],
   callbacks: [
+    { data_prefix: "fin:", handlerFunction: "financeCallback_" },
     { data_prefix: "pick:", handlerFunction: "cmd_cb_pick" },
     { data_prefix: "chot:", handlerFunction: "cmd_cb_chot" },
     { data_prefix: "gui:",  handlerFunction: "cmd_cb_gui" },
