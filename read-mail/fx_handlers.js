@@ -24,7 +24,7 @@ function runRoute(r, message, ss) {
   const h = r.handle;
   if (!FX[h.fx]) throw new Error('Unknown fx: ' + h.fx + ' (route ' + r.name + ')');
 
-  const out = FX[h.fx](message, ss, send, h);
+  const out = FX[h.fx](message, ss, send, { ...h, financeChat: CHAT[r.chat], financeThread: r.thread });
   if (out == null) return;
 
   if (r.send === 'rich') sendRichTable(CHAT[r.chat], out);
@@ -119,11 +119,11 @@ const FX = {
     var deScribeMatch = body.match(/Details of Payment\W\s*(.*)/);
     var deScribe = deScribeMatch ? deScribeMatch[1].trim() : 'Not found';
 
-    var colN = getStatisticMap(payTo, ss);
-    var text = `Đài ck: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}\nBeneficiary: ${payee}\nPay for: ${deScribe}\nCategory: ${colN}`;
-    var tgMsgId = send(text);
+    var text = `Đài ck: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}\nBeneficiary: ${payee}\nPay for: ${deScribe}`;
+    text = escapeFinance(text);
+    var tgMsgId = sendFinanceAlert(send, text);
 
-    ss.getSheetByName(h.sheet).appendRow(
+    appendFinance(ss, h, text,
       [message.getDate(), 'Debit', cardLast4, amount, transDate, 'Success', message.getId(), payTo, payee, deScribe, message.isUnread(), tgMsgId]
     );
     return null;
@@ -144,11 +144,11 @@ const FX = {
     var payToMatch = body.match(/At\W\s*(.*)/);
     var payTo = payToMatch ? payToMatch[1].trim() : '';
 
-    var mapped = getMappedONP(payTo, ss);
-    var text = `Sig Đài: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}\nCategory: ${mapped.colO} - ${mapped.colP}`;
-    var tgMsgId = send(text);
+    var text = `Sig Đài: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}`;
+    text = escapeFinance(text);
+    var tgMsgId = sendFinanceAlert(send, text);
 
-    ss.getSheetByName(h.sheet).appendRow(
+    appendFinance(ss, h, text,
       [message.getDate(), cardType, cardLast4, amount, dateMatch ? dateMatch[1] : '', 'Thành công', message.getId(), payTo, '', message.isUnread(), tgMsgId]
     );
     return null;
@@ -173,11 +173,11 @@ const FX = {
     var payTo = payToMatch ? payToMatch[1].trim() : '';
     var last4 = cardMatch ? cardMatch[2] : '';
 
-    var mapped = getMappedONP(payTo, ss);
-    var text = `VP Shopee: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}\nCategory: ${mapped.colO} - ${mapped.colP}`;
-    var tgMsgId = send(text);
+    var text = `VP Shopee: ${amount.toLocaleString('en-US')} VND\nPay at: ${payTo}`;
+    text = escapeFinance(text);
+    var tgMsgId = sendFinanceAlert(send, text);
 
-    ss.getSheetByName(h.sheet).appendRow(
+    appendFinance(ss, h, text,
       [message.getDate(), cardMatch ? cardMatch[1] : 'Unknown', last4, amount, dateMatch ? dateMatch[1] : '', 'Thành công', message.getId(), payTo, '', message.isUnread(), tgMsgId]
     );
     return null;

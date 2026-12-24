@@ -32,6 +32,20 @@ function test_fx_update_cate() {
 
 /////////////////////////////////////////// main function
 function fx_update_cate(update_data) {
+  const allowed = PropertiesService.getScriptProperties().getProperty('FINANCE_USERS');
+  if (allowed === null) return legacyFinanceReply_(update_data);
+  if (!update_data.financeVerified) return;
+  const actor = String(update_data.from_user.id);
+  if (!allowed.split(',').map(x => x.trim()).includes(actor)) return;
+  const text = String(update_data.message.content || '').trim();
+  if (!text || text.length > 1000) return;
+  const target = 'tg:' + update_data.chat_box.id + ':' + update_data.parent_mess.id;
+  SpreadsheetApp.openById(MAIL_SS_ID).getSheetByName('Finance Events').appendRow([
+    'tg:' + update_data.updated_id, target, JSON.stringify({text}), 'tg:' + actor, new Date()
+  ]);
+}
+
+function legacyFinanceReply_(update_data) {
   var ss = SpreadsheetApp.openById(MAIL_SS_ID);
   var cre = ss.getSheetByName('Credit');
   var deb = ss.getSheetByName('Debit');
@@ -54,4 +68,24 @@ function fx_update_cate(update_data) {
       deb.getRange(j + 2, 13).setValue(mess_text); // <------ col 13, M
     }
   }
+}
+
+function financeCallback_(data) {
+  const cb = data.message.callback_query;
+  const match = /^fin:(ok|pin|flag):(\d+)$/.exec(cb.data);
+  const users = (PropertiesService.getScriptProperties().getProperty('FINANCE_USERS') || '').split(',');
+  const actor = String(data.from_user.id);
+  if (!match || !users.map(x => x.trim()).includes(actor)) {
+    answerCallbackQuery(cb.id, { text: 'Không có quyền sửa' });
+    return {actions: []};
+  }
+  const target = 'tg:' + data.chat_box.id + ':' + data.message.id;
+  const text = {ok: 'ok', pin: 'ghi nhớ', flag: 'không phải tôi'}[match[1]];
+  SpreadsheetApp.openById(MAIL_SS_ID).getSheetByName('Finance Events').appendRow([
+    'tg:' + data.updated_id, target, JSON.stringify({text, version: Number(match[2])}), 'tg:' + actor, new Date()
+  ]);
+  answerCallbackQuery(cb.id, {text: match[1] === 'flag'
+    ? 'Hãy khóa thẻ hoặc liên hệ ngân hàng ngay. Bot chỉ đánh dấu giao dịch.'
+    : 'Đã xếp hàng xử lý', show_alert: match[1] === 'flag'});
+  return {actions: []};
 }

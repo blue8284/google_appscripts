@@ -73,6 +73,16 @@ function cleanupAutoKillSenders(ss) {
 }
 
 function mainGmailProcessor() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    processGmailRoutes_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function processGmailRoutes_() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
   // Bước 1: Tự động xóa vĩnh viễn các mail thuộc danh sách Auto-Kill
@@ -88,11 +98,17 @@ function mainGmailProcessor() {
   if (threads.length === 0) return;
 
   threads.forEach(thread => {
-    const message = thread.getMessages().pop();
-    const route = findRoute(message);
-    if (route) runRoute(route, message, ss);
-
-    thread.markRead();
+    // Multiple bank notifications may share a Gmail thread.
+    const messages = thread.getMessages().filter(m => m.isUnread());
+    for (const message of messages) {
+      const route = findRoute(message);
+      if (route && ['Credit', 'Debit'].includes(route.handle?.sheet)) {
+        runRoute(route, message, ss);
+      } else if (route && message === messages[messages.length - 1]) {
+        runRoute(route, message, ss);
+      }
+      message.markRead();
+    }
     thread.addLabel(processedLabel);
   });
 }
